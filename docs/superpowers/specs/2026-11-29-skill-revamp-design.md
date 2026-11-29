@@ -86,6 +86,25 @@ frontmatter description：
 
 ## 7. 后续裁决（2026-11-29）：发布 `src/` 与 `skills/`，Details 改指源码
 
-- `package.json` 的 `files` 增加 `./src`、`./skills`：源码（800K，含 29 个测试文件——对 AI 读者是活用例）与 SKILL.md 随包分发，`npm pack` 实测 485K。
-- 生态约定查证（2026-11-29）：`skills/<name>/SKILL.md` 布局已符合 agentskills.io 规范与 antfu skills-npm 提案（消费方 `npx skills experimental_sync`、pnpm 原生支持）；`package.json` 无需注册字段，`files` 包含即可；frontmatter `name` 须与父目录名一致（`meld-ts-core` 已符合）。
-- dist 双构建修整（DTS-only + `codeSplitting: false`，实验已验证 events 声明可 202 行自包含、JS 活产物 byte 级不变）**搁置**：Details 改指 src 后无人再依赖 dist 壳文件，等有真实诉求再议。
+### 7.1 发布内容
+
+`package.json` 的 `files` 增加 `./src`、`./skills`。`npm pack` 实测：包体 485K（unpacked 2.5M / 156 个文件）；`src/` 800K（含 29 个测试文件——对 AI 读者是活用例，随包分发），`skills/meld-ts-core/SKILL.md` 8.2K。
+
+### 7.2 skills 目录的 npm 分发约定（查证记录）
+
+2026 年生态已收敛，四方一致（agentskills.io 规范、antfu skills-npm 提案、pnpm 官方文档、agentskills-CLI）：
+
+- **目录布局**：`skills/<skill-name>/SKILL.md`，每 skill 一个子目录；skill 目录内可有 `scripts/`、`references/`、`assets/` 等可选资源。
+- **发现路径**（skills CLI 的 `experimental_sync` 扫描）：`node_modules/<pkg>/SKILL.md`（包本身是单个 skill）、`node_modules/<pkg>/skills/*/SKILL.md`、`dist/skills/*/SKILL.md`、`.agents/skills/*/SKILL.md`。
+- **frontmatter 规范**（agentskills.io）：`name` 必填，1–64 字符，小写字母数字与连字符，**必须与父目录名一致**；`description` 必填，≤1024 字符；可选 `license`、`compatibility`、`metadata`、`allowed-tools`（实验性）。
+- **package.json 注册**：无标准声明字段，`files` 包含 `skills` 即完成注册。可选字段两条路均不适用：顶层 `skills` 字段（antfu 提案）用于策展**远程 git 源**的 skills（skills pack 模式，自带 skill 的包不用）；`agents.skills`（skill-indexer 的声明式发现）非主流。
+- **消费方**：`npx skills experimental_sync`（skills CLI；skills-npm 正在并入它）、pnpm 原生支持（装包后把 skills 链接进项目 agent 目录）、AgentSkills CLI。
+- **本仓现状符合度**：`skills/meld-ts-core/SKILL.md` 布局已符合；frontmatter `name: meld-ts-core` 与父目录名一致；此前缺的只有 `files` 包含，本次补齐。
+
+### 7.3 Details 改指源码
+
+SKILL.md 的 8 处 Details 行从 `node_modules/@meld-ts/core/dist/*.d.ts` 全部改为 `node_modules/@meld-ts/core/src/...`，总则同步改为「read the source of the installed package」。理由：
+
+- 源码 JSDoc 完整、实现可见，对 AI 读者的价值高于 `.d.ts`（后者是生成物，注释经压缩）。
+- 转发入口（如 `src/traits/index.ts`）的 `export * from './implTraits'` 显式指向实体文件，AI 顺藤摸瓜零成本；而 dist 的声明被 hash chunk 化（`index-Dbmy9AkE.d.ts`），文件名不可预测。
+- **连带消解 events 壳文件问题**：`src/events/index.ts` 是完整源文件，SKILL.md 不再指向 dist 后，壳文件对读者不复存在。已验证的 dist 双构建修整（DTS-only + `codeSplitting: false`，events 声明可 202 行自包含、JS 活产物 byte 级不变）**搁置**，等有真实诉求再议。
