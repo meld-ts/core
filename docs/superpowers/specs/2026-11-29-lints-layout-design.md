@@ -1,7 +1,7 @@
 # a11y lints 布局改造
 
 - 日期：2026-11-29
-- 状态：草案（待用户确认）
+- 状态：已实施（AGENTS.md 提法更新走提案 `docs/agents/261129-lints-rename.md`，待用户批准后另行落地）
 - 范围：`src/a11y/lints/` 布局、连带更新（脚本、typedoc、测试、夹具、文档）
 - 排除：`src/a11y/lints/` 四张表的**内容**（由 `bun run a11y:sync` 生成，数据不变）；lint 数组联合模式（2026-11-29 裁决：维持现状，联合引导与文档不动）
 - 关联：`docs/a11y.md`（a11y 用法 SSOT）、`docs/requirements/a11y-design.md`（a11y 设计）、SKILL.md 第二轮 subagent 评估（B1，触发本次改造）

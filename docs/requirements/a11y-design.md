@@ -167,7 +167,7 @@ export const a11y: A11yOf<typeof options> = createA11y(options);
 
 | 数据 | 来源 | 放在哪 | 分不分 lint |
 |---|---|---|---|
-| 每个 role 的必填属性、允许属性、可聚焦时的额外必填 | lint 探针 | ~~`src/a11y/lints/<lint>.ts`~~ `src/a11y/lints/_<lint>.ts`（2026-11-29 改：表文件以 `_` 开头，不被 lints/index 转发） | 分 |
+| 每个 role 的必填属性、允许属性、可聚焦时的额外必填 | lint 探针 | ~~`src/a11y/lints/<lint>.ts`~~ ~~`src/a11y/lints/_<lint>.ts`~~ `src/a11y/lints/<lint>.ts`（2026-11-29 再改：`_` 前缀撤除，`src/` 已随包发布，文件布局不再隐藏） | 分 |
 | 属性取值类型、禁止属性、名字规则、引用 id 的属性 | aria-query | `src/a11y/aria.generated.ts` | 不分 |
 
 lint 只测得出前一类。禁止属性（`prohibitedProps`）和名字规则（`nameFrom`、`accessibleNameRequired`）是 aria-query 里现成的数据，不经过 lint。
@@ -388,7 +388,7 @@ tsdown.bin.ts              bin 单独一份打包配置（见 §9）
 | 怎么跑 | `meld-ts a11y probe`（随包发布的 bin） | `bun run a11y:sync`（仓库脚本，不发布） |
 | cwd | 用户项目根目录 | `.cache/a11y-lab/`，脚本临时建的空项目 |
 | lint 版本 | 用户项目装的什么就是什么，可能是旧版 | 最新版 |
-| 输出 | 一个重载文件 | ~~`src/a11y/lints/<lint>.ts`，一个 lint 一个~~ `src/a11y/lints/_<lint>.ts`，一个 lint 一个（2026-11-29 改：表文件以 `_` 开头，不被 lints/index 转发） |
+| 输出 | 一个重载文件 | ~~`src/a11y/lints/<lint>.ts`，一个 lint 一个~~ ~~`src/a11y/lints/_<lint>.ts`，一个 lint 一个~~ `src/a11y/lints/<lint>.ts`，一个 lint 一个（2026-11-29 再改：`_` 前缀撤除） |
 
 ### 工作目录
 
@@ -473,7 +473,8 @@ meld-ts a11y probe [--lint=biome,oxlint] [--out=./a11y-lints.generated.d.ts] [--
 2. `bun add -d` 装最新的 eslint、eslint-plugin-jsx-a11y、@biomejs/biome、oxlint、aria-query。bun 不装在 lab 里：表用执行 sync 的那个 bun 探测，版本就是它的版本。
 3. 从 lab 里的 aria-query 生成 `src/a11y/aria.generated.ts` 和 `bin/a11y-probe/samples.generated.ts`。
 4. ~~以 lab 为 cwd 调 `probe()`，每个 lint 覆盖写 `src/a11y/lints/<lint>.ts`，头部写版本。~~（2026-11-29 改：表文件以 `_` 开头，不被 lints/index 转发）
-   以 lab 为 cwd 调 `probe()`，每个 lint 覆盖写 `src/a11y/lints/_<lint>.ts`，头部写版本。
+   ~~以 lab 为 cwd 调 `probe()`，每个 lint 覆盖写 `src/a11y/lints/_<lint>.ts`，头部写版本。~~（2026-11-29 再改：`_` 前缀撤除，`builtin.ts` 并入 `lints/index.ts`）
+   以 lab 为 cwd 调 `probe()`，每个 lint 覆盖写 `src/a11y/lints/<lint>.ts`，头部写版本。
 5. 在仓库根对生成的文件跑 `biome format`：格式化由仓库自己的 biome（lockfile 锁定）做，不是 lab 里的最新版，`git diff` 才不随 lab 漂。
 
 `--lint` 只更新指定的 lint，其他文件不动；`aria.generated.ts` 和 `samples.generated.ts` 不在此列，每次仍会重写——这两份只随 aria-query 变，与 lint 版本无关，今天重跑内容不变，aria-query 更新后跑 sync 动的才是它们。`profiles.generated.ts` 按 `--lint` 的语义合并：本轮点名的 lint 键换成新探的表，未点名的保留现有快照，部分同步不会丢键。
