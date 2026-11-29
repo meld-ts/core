@@ -1,7 +1,7 @@
 # skills/meld-ts-core/SKILL.md 改造
 
 - 日期:2026-11-29
-- 状态:草案(待用户确认)
+- 状态:已实施(commit 同步改造,SKILL.md 470 → 173 行)
 - 范围:重写 `skills/meld-ts-core/SKILL.md`(470 行 → 约 150 行)
 - 排除:包内 `.d.ts` / JSDoc / typedoc 站点内容(它们是 API 细节的 SSOT,SKILL.md 不复制)
 - 关联:`docs/doc-content-conventions.md` 第 4 条(改造依据);`docs/a11y.md`(a11y 5 条规则的原文)
