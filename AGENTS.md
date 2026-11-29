@@ -118,7 +118,7 @@ export type ExtraOptions = { retry: RetryOptions; }                         // �
 ## a11y
 
 1. 改 `src/a11y/` 或 `bin/a11y-probe/` 前先读 `docs/a11y.md`（用法和规则）和 `docs/requirements/a11y-design.md`（设计）。
-2. [RP] 文件头写着「生成文件，勿手改」的（`*.generated.ts`、`src/a11y/lints/_*.ts`），由 `bun run a11y:sync` 生成。要改就改 `scripts/a11y-sync.ts`，然后重新生成。
+2. [RP] 文件头写着「生成文件，勿手改」的（`*.generated.ts`、`src/a11y/lints/{eslint,bun,oxlint,biome}.ts`），由 `bun run a11y:sync` 生成。要改就改 `scripts/a11y-sync.ts`，然后重新生成。
 
 ## CLI 扩展约定
 
