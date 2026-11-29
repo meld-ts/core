@@ -5,7 +5,7 @@ Thank you for your interest in contributing!
 ## Prerequisites
 
 - [Bun](https://bun.sh/) >= 1.x
-- TypeScript 5.9.3 (repo pin; consumers: `>=5.9 <8`)
+- TypeScript 5.9.3 for typedoc, 7.0.2 for type checks (consumers: `>=5.9 <8`)
 
 ## Setup
 
@@ -21,8 +21,8 @@ bun install
 bun run fmt        # format with Biome
 bun run lint       # lint (warnings treated as errors)
 bun run ts-check   # tsc --noEmit
-bun run test       # run tests + coverage
-bun run build      # build dist/ and browser/
+bun run test:src   # src tests + coverage
+bun run build      # build dist/, browser/ and bin/
 ```
 
 ## Submitting Changes
@@ -31,7 +31,8 @@ bun run build      # build dist/ and browser/
 2. Make your changes, ensuring all checks pass:
    - `bun run lint` — no errors
    - `bun run ts-check` — no type errors
-   - `bun run test` — all tests pass
+   - `bun run test:src` — all src tests pass
+   - `bun run doc:check` — 0 errors / 0 warnings (the pre-push hook runs `ts-check` → `lint` → `doc:check`)
 3. Open a Pull Request with a clear description of what and why
 
 ## Code Style
@@ -48,6 +49,10 @@ Each guard type lives in its own file under `src/guards/` with a matching test f
 - `isXxx` — type guard
 - `notEmptyXxx` — non-empty guard
 - `toXxx` — conversion
+
+## Working on a11y
+
+Read [`docs/a11y.md`](docs/a11y.md) before changing `src/a11y/` or `bin/a11y-probe/` — it covers usage, rules and how to test.
 
 ## Questions
 
