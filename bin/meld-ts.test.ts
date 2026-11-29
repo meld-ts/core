@@ -281,10 +281,22 @@ describe('runProbe', () => {
 
 describe('main', () => {
   test('non-probe routes print usage and return 1', async () => {
-    expect(await main([])).toBe(1);
-    expect(await main(['probe'])).toBe(1);
-    expect(await main(['a11y'])).toBe(1);
-    expect(await main(['a11y', 'sync'])).toBe(1);
+    const errors: string[] = [];
+    const original = console.error;
+    console.error = (message: string) => {
+      errors.push(message);
+    };
+    try {
+      expect(await main([])).toBe(1);
+      expect(await main(['probe'])).toBe(1);
+      expect(await main(['a11y'])).toBe(1);
+      expect(await main(['a11y', 'sync'])).toBe(1);
+    } finally {
+      console.error = original;
+    }
+    // 每条走到非 probe 路由的调用都打一次 usage（不把打印漏到测试输出）
+    expect(errors).toHaveLength(4);
+    expect(errors.every((line) => line.startsWith('Usage:'))).toBe(true);
   });
 
   test('probe writes the override file and returns 0', async () => {
@@ -362,14 +374,42 @@ describe('main', () => {
   });
 
   test('invalid probe args print message and usage, return 1', async () => {
-    expect(await main(['a11y', 'probe', '--keep=1'])).toBe(1);
-    expect(await main(['a11y', 'probe', '--lint=biom'])).toBe(1);
-    expect(await main(['a11y', 'probe', '--out='])).toBe(1);
+    const errors: string[] = [];
+    const original = console.error;
+    console.error = (message: string) => {
+      errors.push(message);
+    };
+    try {
+      expect(await main(['a11y', 'probe', '--keep=1'])).toBe(1);
+      expect(await main(['a11y', 'probe', '--lint=biom'])).toBe(1);
+      expect(await main(['a11y', 'probe', '--out='])).toBe(1);
+    } finally {
+      console.error = original;
+    }
+    // 每条非法参数都先打错误信息、再打 usage（不把打印漏到测试输出）
+    expect(errors).toHaveLength(6);
+    expect(errors.filter((line) => line.startsWith('Usage:'))).toHaveLength(3);
+    expect(errors[0]).toContain('unknown argument: --keep=1');
+    expect(errors[2]).toContain("unknown lint 'biom'");
+    expect(errors[4]).toContain('empty --out');
   });
 
   test('probe failure prints the error and returns 1', async () => {
     const { deps } = fakeDeps({ tsconfig: {}, devDependencies: {} });
-    expect(await main(['a11y', 'probe'], { cwd: '/p', ...deps })).toBe(1);
+    const errors: string[] = [];
+    const original = console.error;
+    console.error = (message: string) => {
+      errors.push(message);
+    };
+    try {
+      expect(await main(['a11y', 'probe'], { cwd: '/p', ...deps })).toBe(1);
+    } finally {
+      console.error = original;
+    }
+    // 错误信息 + usage 都走 stderr
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toContain('no supported lint found');
+    expect(errors[1]).toContain('Usage:');
   });
 });
 
