@@ -51,7 +51,7 @@ jobs:
           esac
 
       - name: Test
-        run: bun run test
+        run: bun run test:src
 
       - name: Test bin
         run: bun run test:bin

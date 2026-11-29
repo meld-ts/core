@@ -10,5 +10,5 @@
 
 - [ ] `bun run lint` passes
 - [ ] `bun run ts-check` passes
-- [ ] `bun run test` passes
+- [ ] `bun run test:src` passes
 - [ ] New functionality has tests

@@ -123,8 +123,9 @@ bun run fmt ./文件名   # Biome 格式化特定文件
 bun run lint          # Biome lint，warning 视为错误（bin + src + scripts + tsdown.*.ts）
 bun run ts-check      # tsc --noEmit，TypeScript 7（锁定版本）类型检查
 bun run doc:check     # 公开面 JSDoc 门禁（pre-push 必跑；CI 不重复）
-bun run test          # 运行所有测试 + 覆盖率
-bun run test:bin      # bin/ 的单元测试（bun run test 只跑 src/）
+bun run test:src     # src/ 单元测试 + 覆盖率门槛（等价 bun test src/ --coverage）
+bun run test:all     # 全仓库测试（src + bin，不带覆盖率门槛）
+bun run test:bin     # bin/ 的单元测试（test:src 只跑 src/）
 bun run a11y:sync     # 维护者：重建 lab，从最新 lint 重新探测生成 a11y 内置表（慢）
 bun run test:a11y-lint  # a11y 一致性 + 反向测试（lab，慢，发版前手工）
 bun run test:a11y-build # a11y 构建产物重载测试（version-bump.yml 发版必跑）

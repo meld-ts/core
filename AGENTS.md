@@ -83,7 +83,7 @@ export type ExtraOptions = { retry: RetryOptions; }                         // �
 
 ## 测试
 
-改完跑 `bun run test`，它跑 src/ 下的全部测试，覆盖率低于 100% 直接失败（bunfig.toml 的 `coverageThreshold = 1`）。
+改完跑 `bun run test:src`，它跑 src/ 下的全部测试，覆盖率低于 100% 直接失败（bunfig.toml 的 `coverageThreshold = 1`）。
 
 1. [RP] `src/` 下每个有运行时代码的文件都要 100% 覆盖。测试和被测文件放在一起，命名为 `x.test.ts`。
 2. [RP] 新加的文件要有测试 import 它。bun 只统计测试加载过的文件，没被任何测试 import 的文件不进覆盖率报告，100% 的门槛拦不住它。

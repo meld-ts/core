@@ -157,7 +157,7 @@ ls docs/superpowers/plans docs/requirements docs/reviews
 git log --oneline main..feat/a11y
 
 # 门禁
-bun run fmt && bun run lint && bun run ts-check && bun run doc:check && bun run test && bun run test:bin
+bun run fmt && bun run lint && bun run ts-check && bun run doc:check && bun run test:src && bun run test:bin
 # 改构建/exports 或 a11y override 类型时再跑：
 bun run test:build-output && bun run test:a11y-override
 

@@ -21,7 +21,7 @@ bun install
 bun run fmt        # format with Biome
 bun run lint       # lint (warnings treated as errors)
 bun run ts-check   # tsc --noEmit
-bun run test       # run tests + coverage
+bun run test:src   # src tests + coverage
 bun run build      # build dist/, browser/ and bin/
 ```
 
@@ -31,7 +31,7 @@ bun run build      # build dist/, browser/ and bin/
 2. Make your changes, ensuring all checks pass:
    - `bun run lint` — no errors
    - `bun run ts-check` — no type errors
-   - `bun run test` — all tests pass
+   - `bun run test:src` — all src tests pass
    - `bun run doc:check` — 0 errors / 0 warnings (the pre-push hook runs `ts-check` → `lint` → `doc:check`)
 3. Open a Pull Request with a clear description of what and why
 
