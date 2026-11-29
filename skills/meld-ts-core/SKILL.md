@@ -9,7 +9,7 @@ user-invocable: false
 
 Zero-dependency TypeScript utility library for Node.js / Bun (`dist/`, ESM + CJS) and browsers (`browser/`, ESM + iife). Install: `npm install @meld-ts/core`. GitHub: <https://github.com/meld-ts/core>.
 
-This skill maps needs to exports and flags behaviors that are easy to get wrong. For full signatures and JSDoc, read the `.d.ts` files of the installed package — `node_modules/@meld-ts/core/dist/...`. Human-readable docs: <https://meld-ts.github.io/core/>.
+This skill maps needs to exports and flags behaviors that are easy to get wrong. For full signatures, JSDoc and implementations, read the source of the installed package — `node_modules/@meld-ts/core/src/...` (entry files that only re-export name the module files to follow). Human-readable docs: <https://meld-ts.github.io/core/>.
 
 ## Main entry — types, guards, base
 
@@ -27,7 +27,7 @@ Gotchas:
 - `isPlainObject` rejects `Date` / `Map` / class instances; `isInferObject` accepts them. Pick the strictness you mean.
 - `isPromise` requires both `then` **and** `catch` — stricter than a Promise/A+ thenable.
 
-Details: `node_modules/@meld-ts/core/dist/index.d.ts`.
+Details: `node_modules/@meld-ts/core/src/index.ts`.
 
 ## `/timer` — prefix-isolated timers
 
@@ -39,7 +39,7 @@ Gotchas:
 - Re-`set` with the same key cancels the previous timer first.
 - A custom mode supplies both `set` and `clear`; they must round-trip the same id type.
 
-Details: `node_modules/@meld-ts/core/dist/timer.d.ts`.
+Details: `node_modules/@meld-ts/core/src/timer.ts`.
 
 ## `/singleton` — memoized factories
 
@@ -50,7 +50,7 @@ const getClient = singleton(async () => connect());
 const [a, b] = await Promise.all([getClient(), getClient()]); // a === b
 ```
 
-Details: `node_modules/@meld-ts/core/dist/singleton.d.ts`.
+Details: `node_modules/@meld-ts/core/src/singleton.ts`.
 
 ## `/path` — separator-aware path utils
 
@@ -61,7 +61,7 @@ Gotchas:
 - `dangerReplace` is called **once per top-level argument** to `join()`. Sub-segments produced by internal splitting do not re-invoke it — pass a complex path as one argument to give the callback full context.
 - `join` resolves `.` (skip) and `..` (pop the previous segment); `..` beyond the root are preserved as-is, not dropped.
 
-Details: `node_modules/@meld-ts/core/dist/path.d.ts`.
+Details: `node_modules/@meld-ts/core/src/path.ts`.
 
 ## `/traits` — mixin system
 
@@ -74,7 +74,7 @@ Gotchas:
 - TypeScript needs declaration merging (`interface MyClass extends Trait {}`) plus two `biome-ignore` comments; `implTraits` guarantees the runtime side, which is why the ignores are safe.
 - `shouldDebug(scope)` priority: exact scope key → namespace (text before the first `.`) → global `debug`.
 
-Details: `node_modules/@meld-ts/core/dist/traits/index.d.ts`.
+Details: `node_modules/@meld-ts/core/src/traits/index.ts`.
 
 ## `/events` — typed emitter + wiring
 
@@ -87,7 +87,7 @@ Design contract:
 - `initEventsEmitter` accepts an existing emitter, a callbacks object, a delegator, or `null` (creates a fresh emitter) — use it wherever the input shape varies.
 - `createDelegator(...).eject()` detaches all callbacks without holding the emitter reference.
 
-Details: `node_modules/@meld-ts/core/dist/events/index.d.ts`.
+Details: `node_modules/@meld-ts/core/src/events/index.ts`.
 
 ## `/async` — timeouts, retries, dedupe, stateful RPC
 
@@ -111,7 +111,7 @@ Gotchas:
 - Exponential backoff → `retry(fn, { delay: ({ attempt }) => ms })`; `retryFn` is for callbacks that need the attempt context to differentiate behavior (e.g. primary → fallback switch), not a backoff requirement.
 - `StatefulRpc`: same key = concurrent callers share one settle; when any task times out, the **whole key** is rejected (including tasks that have not timed out yet); resolve/reject delivers results first, then fires events as notifications.
 
-Details: `node_modules/@meld-ts/core/dist/async/index.d.ts`.
+Details: `node_modules/@meld-ts/core/src/async/index.ts`.
 
 ## `/a11y` — aria attribute constructor
 
@@ -137,4 +137,4 @@ Rules (short form — full guide: <https://github.com/meld-ts/core/blob/main/doc
 
 Probe CLI (binds detected lints into overrides): `bunx --package @meld-ts/core meld-ts a11y probe` — runs under Bun only.
 
-Details: `node_modules/@meld-ts/core/dist/a11y/index.d.ts`.
+Details: `node_modules/@meld-ts/core/src/a11y/index.ts`.

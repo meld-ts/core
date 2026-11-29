@@ -70,7 +70,7 @@ frontmatter description：
 ## 5. 链接策略（裁决记录）
 
 1. **不写 typedoc 模块页 URL**（2026-11-29 裁决，反转自「写死」的初判）：AI 读者不 fetch 网页；typedoc 是给人的。站点链接只放开头一处。
-2. **`.d.ts` 相对路径是每节「细节去哪读」的答案**：AI 直接读文件，无网络依赖。
+2. ~~**`.d.ts` 相对路径是每节「细节去哪读」的答案**：AI 直接读文件，无网络依赖。~~（2026-11-29 改：发布 `src/` 后 Details 全部改指源码——JSDoc 完整、实现可见、转发入口显式指向实体文件，优于 `.d.ts`；events 声明被 async 公开 API 共享导致的壳文件问题随之对读者消解）
 3. **绝对链接只用于指路本仓文档**：a11y 完整说明 → `https://github.com/meld-ts/core/blob/main/docs/a11y.md`（使用方项目里没有本仓 `docs/`）。
 
 ## 6. 验收标准
@@ -83,3 +83,9 @@ frontmatter description：
 6. 120–180 行
 7. a11y 5 条英文简版语义忠实于 `docs/a11y.md` §规则
 8. `bun run lint`、`bun run ts-check` 不回归（纯文档改动，应零影响）
+
+## 7. 后续裁决（2026-11-29）：发布 `src/` 与 `skills/`，Details 改指源码
+
+- `package.json` 的 `files` 增加 `./src`、`./skills`：源码（800K，含 29 个测试文件——对 AI 读者是活用例）与 SKILL.md 随包分发，`npm pack` 实测 485K。
+- 生态约定查证（2026-11-29）：`skills/<name>/SKILL.md` 布局已符合 agentskills.io 规范与 antfu skills-npm 提案（消费方 `npx skills experimental_sync`、pnpm 原生支持）；`package.json` 无需注册字段，`files` 包含即可；frontmatter `name` 须与父目录名一致（`meld-ts-core` 已符合）。
+- dist 双构建修整（DTS-only + `codeSplitting: false`，实验已验证 events 声明可 202 行自包含、JS 活产物 byte 级不变）**搁置**：Details 改指 src 后无人再依赖 dist 壳文件，等有真实诉求再议。
