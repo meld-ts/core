@@ -16,7 +16,7 @@ This skill maps needs to exports and flags behaviors that are easy to get wrong.
 Reach for the main entry when you need to check what a value is, combine checks, clamp numbers, or clone objects.
 
 - Need to check a value → `is*` guards (`isString`, `isNumber`, `isPlainObject`, ...)
-- Need to combine guards → `and` / `or` / `not` — in `and`, the first guard decides the narrowed type; the rest are plain assertions on top of it
+- Need to combine guards → `and` / `or` / `not` — in `and`, the first guard decides the narrowed type; the rest are plain assertions on top of it. For object shapes, hand-write the predicate — `(v): v is User => isPlainObject(v) && isString(v.name)`; the combinators only see the top-level type, never fields
 - Need number clamping or rounding → `limitNumber*`, `round10` / `floor10` / `ceil10`
 - Need an error message from anything → `errorMessage`
 
@@ -37,15 +37,17 @@ Gotchas:
 
 - `set(key, fn, ms)` returns its own unsubscribe function — no need to keep the key around just to cancel.
 - Re-`set` with the same key cancels the previous timer first.
+- Callback errors route to `options.onError` (silent when unset) — the hook that lets you decide whether to rethrow.
 - A custom mode supplies both `set` and `clear`; they must round-trip the same id type.
 
 Details: `node_modules/@meld-ts/core/src/timer.ts`.
 
-## `/singleton` — memoized factories
+## `/singleton` — lazy initialize-once factories
 
-`singleton(factory)` runs the factory once; later calls return the cached result. Concurrent async calls share the same in-flight promise:
+`singleton(factory)` runs the factory on the first call only — later calls **ignore their arguments** and return the cached instance (singleton, not memoize). Concurrent async calls share the same in-flight promise. A drop-in replacement for hand-written IIFE lazy-init closures:
 
 ```ts
+const getOptions = singleton(() => ['id', 'name', 'title']); // lazy binding, no global state
 const getClient = singleton(async () => connect());
 const [a, b] = await Promise.all([getClient(), getClient()]); // a === b
 ```
@@ -58,15 +60,16 @@ Details: `node_modules/@meld-ts/core/src/singleton.ts`.
 
 Gotchas:
 
+- No safety by default — `dangerReplace` is the security hook; route untrusted input through it before joining.
 - `dangerReplace` is called **once per top-level argument** to `join()`. Sub-segments produced by internal splitting do not re-invoke it — pass a complex path as one argument to give the callback full context.
-- `join` resolves `.` (skip) and `..` (pop the previous segment); `..` beyond the root are preserved as-is, not dropped.
+- `join` matches Node's `path.posix.join` semantics for `.` and `..`: popping **all** existing segments leaves no overrun marker (`join('dist/out', '../../etc')` → `'etc'`), excess `..` stay visible (`join('a', '../../x')` → `'../x'`).
 
 Details: `node_modules/@meld-ts/core/src/path.ts`.
 
 ## `/traits` — mixin system
 
 - `implTraits(ctor, ...traits)` copies property descriptors (incl. symbols and getters/setters) onto `ctor.prototype`.
-- `configurable(presets)` — two-layer config: cloned presets + user overrides; `reset()` clears the user layer only.
+- `configurable(presets)` — two-layer config: cloned presets + user overrides; `reset()` clears the user layer only. Safe to mix in via `implTraits` — but the store is per `configurable()` call: all mixed instances share one store. Per-instance configs → compose instead (one `configurable()` per instance).
 - `debuggable(config)` — console-debug trait for use with `implTraits`.
 
 Gotchas:
@@ -84,6 +87,8 @@ Design contract:
 
 - **`emit` never throws.** Listener errors route to `options.onError`; no `.catch()` needed at call sites.
 - Events are notifications, not interceptors — never branch on the result of `await emitter.emit(...)`.
+- `linkEvents` returns the emitter, not an unsubscribe fn — it binds whole callbacks objects / delegators; detach with `linkEvents(emitter, callbacks, 'off')`.
+- Listener and timer callback slots are `void | Promise<void>` — a value-returning arrow (`() => remove(id)`) fails with TS2322; use a block body (`() => { remove(id); }`).
 - `initEventsEmitter` accepts an existing emitter, a callbacks object, a delegator, or `null` (creates a fresh emitter) — use it wherever the input shape varies.
 - `createDelegator(...).eject()` detaches all callbacks without holding the emitter reference.
 
@@ -126,6 +131,8 @@ export const a11y = createA11y({ lint: ['eslint', 'biome'] });
 Running more than one linter → pass **all** of them in `lint`. The array merges tables (required = union, supported = intersection); no single table subsumes another, so listing one lets the other's required props through. Not running any linter → list the ones you might adopt; more entries only intersect harder.
 
 `output: 'react'` (default) keeps values in native types for JSX spreads; `output: 'html'` stringifies booleans/numbers and emits lowercase `tabindex` for direct `setAttribute` use.
+
+Per-role rule data (required / supported props per lint) lives in the generated tables at `node_modules/@meld-ts/core/src/a11y/lints/_<lint>.ts` — grep for a role name to see what each lint enforces. One role literal per call: mapping levels to roles yields a union, which the call site must branch per role.
 
 Rules (short form — full guide: <https://github.com/meld-ts/core/blob/main/docs/a11y.md>):
 

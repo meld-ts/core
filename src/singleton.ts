@@ -6,15 +6,22 @@ import type { AnyFunction } from './types';
  * 同步工厂返回 T，异步工厂返回 Promise<T>。
  * 异步分支内部处理并发竞态：多个并发调用只执行一次工厂，共享同一个 inflight Promise。
  *
- * @typeParam F — 从 factory 参数推断；包装后的函数与 factory 同参同返回
- *   （`(...args: Parameters<F>) => ReturnType<F>`）
+ * @typeParam F — 从 factory 参数推断；包装后的函数类型上与 factory 同参
+ *   （`(...args: Parameters<F>) => ReturnType<F>`），运行时仅首次调用的参数
+ *   会传入 factory
  * @param factory 工厂函数（同步或异步均可）
- * @returns 包装后的函数，首次调用执行工厂，后续调用直接返回缓存实例
+ * @returns 包装后的函数，首次调用执行工厂，后续调用忽略参数、直接返回缓存实例
  *
  * @example 同步
  * ```ts
  * const getDb = singleton(() => new Database());
  * const db = getDb(); // 每次调用返回同一个实例
+ * ```
+ *
+ * @example 惰性绑定（替代 IIFE 惰性初始化闭包）
+ * ```ts
+ * // 手写版：const getOptions = (() => { let o = null; return () => (o ??= ['id', 'name', 'title']); })();
+ * const getOptions = singleton(() => ['id', 'name', 'title']);
  * ```
  *
  * @example 异步
