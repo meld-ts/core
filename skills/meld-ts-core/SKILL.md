@@ -16,7 +16,7 @@ This skill maps needs to exports and flags behaviors that are easy to get wrong.
 Reach for the main entry when you need to check what a value is, combine checks, clamp numbers, or clone objects.
 
 - Need to check a value → `is*` guards (`isString`, `isNumber`, `isPlainObject`, ...)
-- Need to combine guards → `and` / `or` / `not`
+- Need to combine guards → `and` / `or` / `not` — in `and`, the first guard decides the narrowed type; the rest are plain assertions on top of it
 - Need number clamping or rounding → `limitNumber*`, `round10` / `floor10` / `ceil10`
 - Need an error message from anything → `errorMessage`
 
@@ -91,6 +91,13 @@ Details: `node_modules/@meld-ts/core/dist/events/index.d.ts`.
 
 ## `/async` — timeouts, retries, dedupe, stateful RPC
 
+Three ways to run something once — pick by who produces the result:
+
+- Need concurrent calls with the same key to share one in-flight request → `createPending()` + `pending(scope, fn)` (the scope releases on settle; the next call runs again)
+- Need a global initialize-once cache → `singleton` (its own subpath, listed here for the comparison)
+- Need external code to deliver results → `StatefulRpc` (callers `pending(key)` and wait; someone else calls `resolve(key, result)`)
+- Need a plain delay → `sleep(ms, fn?)`
+
 Error classes and who throws them:
 
 - `TimeoutError` — `timeout()` wrapper; `StatefulRpc` internal timeout
@@ -101,7 +108,7 @@ Error classes and who throws them:
 Gotchas:
 
 - HMR / hot-reload environments → `createPending()` (isolated instance; module re-evaluation gets a fresh registry). Tests that use the **global** `pending()` must call `clearPendingRegistry()` in `afterEach`.
-- `retryFn` passes `RetryFnParams` (attempt, error, options) as the first argument — that's where exponential backoff or fallback logic goes.
+- Exponential backoff → `retry(fn, { delay: ({ attempt }) => ms })`; `retryFn` is for callbacks that need the attempt context to differentiate behavior (e.g. primary → fallback switch), not a backoff requirement.
 - `StatefulRpc`: same key = concurrent callers share one settle; when any task times out, the **whole key** is rejected (including tasks that have not timed out yet); resolve/reject delivers results first, then fires events as notifications.
 
 Details: `node_modules/@meld-ts/core/dist/async/index.d.ts`.
@@ -116,7 +123,9 @@ import { createA11y } from '@meld-ts/core/a11y';
 export const a11y = createA11y({ lint: ['eslint', 'biome'] });
 ```
 
-Running more than one linter → pass **all** of them in `lint`. The array merges tables (required = union, supported = intersection); no single table subsumes another, so listing one lets the other's required props through.
+Running more than one linter → pass **all** of them in `lint`. The array merges tables (required = union, supported = intersection); no single table subsumes another, so listing one lets the other's required props through. Not running any linter → list the ones you might adopt; more entries only intersect harder.
+
+`output: 'react'` (default) keeps values in native types for JSX spreads; `output: 'html'` stringifies booleans/numbers and emits lowercase `tabindex` for direct `setAttribute` use.
 
 Rules (short form — full guide: <https://github.com/meld-ts/core/blob/main/docs/a11y.md>):
 
