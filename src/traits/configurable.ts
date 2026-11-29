@@ -51,6 +51,10 @@ export type Configurable<T extends object> = {
  *
  * get 时优先返回 users 中的值，users 中无对应 key 则返回 presets 值。
  *
+ * **混入语义**：方法不依赖 `this`，可通过 `implTraits` 安全混入 class——但存储
+ * 是每次 `configurable()` 调用的闭包，同一份 trait 混入的所有实例共享同一份
+ * 配置。需要实例级独立配置时用组合（每个实例自行调用一次 `configurable()`）。
+ *
  * @param presets 预设配置对象
  * @returns Configurable 实例
  *

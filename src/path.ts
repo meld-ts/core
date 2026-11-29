@@ -89,6 +89,10 @@ export interface PathUtils {
   purge(path: PathInput): string;
   /**
    * 拼接多个路径段，支持 `.`（跳过）和 `..`（消除前一段）。
+   *
+   * `..` 语义与 Node 的 `path.posix.join` 一致：`..` 恰好吃完全部现有段时，
+   * 基目录被整个消除且结果**无越界痕迹**（`join('dist/out', '../../etc')` → `'etc'`）；
+   * 超出全部段的 `..` 原样保留（`join('a', '../../x')` → `'../x'`）。
    */
   join(...paths: PathInput[]): string;
 }

@@ -129,7 +129,7 @@ export interface EventsEmitterOptions<
    * @param err — 监听器抛出的错误，或 Promise reject 的原因
    * @param name — 触发的事件名
    */
-  onError?: (err: unknown, name: keyof E | PropertyKey) => void;
+  onError?: (err: unknown, name: keyof E) => void;
   [key: string]: unknown;
 }
 
@@ -345,7 +345,9 @@ export type LinkEventMode = 'on' | 'once' | 'off';
  * @param emitter 目标发射器
  * @param input   EventsCallbacks 或 EventsDelegator
  * @param mode    `'on'`（默认，普通监听）/ `'once'`（单次监听）/ `'off'`（移除监听）
- * @returns       emitter 本身，支持链式调用
+ * @returns       emitter 本身，支持链式调用——本函数面向整个 callbacks 对象
+ *                 或 delegator（复数事件），返回单个反注册函数无意义；撤销用
+ *                 `linkEvents(emitter, callbacks, 'off')` 整体移除
  */
 export const linkEvents = <E extends EventsDefinition = EventsDefinition>(
   emitter: EventsEmitter<E>,

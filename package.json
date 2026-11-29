@@ -5,7 +5,9 @@
   "type": "module",
   "files": [
     "./dist",
-    "./browser"
+    "./browser",
+    "./src",
+    "./skills"
   ],
   "module": "./dist/index.js",
   "main": "./dist/index.cjs",
