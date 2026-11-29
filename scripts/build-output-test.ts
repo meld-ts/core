@@ -6,7 +6,7 @@
  * dist/），还与读 dist/ 的并行命令竞态。产物契约检查必须显式调用，
  * 不许再写成 .test.ts。
  *
- * 契约（README「浏览器构建」「构建说明」）：browser/index.js（ESM）、
+ * 契约（README「浏览器使用」「构建说明」）：browser/index.js（ESM）、
  * browser/index.d.ts、browser/iife.global.js（iife，全局变量 MeldTS）按
  * 文件名被引用方直接使用；package.json 的 exports 键集合与各目标（含
  * 同名邻近声明 .d.ts/.d.cts）、顶层 types 字段、bin 各目标与 files 目录
@@ -109,7 +109,7 @@ for (const target of exportTargets) {
     'exists',
     'missing',
   );
-  // types 不写显式条件，靠同名邻近声明解析（AGENTS「构建产物说明」）：
+  // types 不写显式条件，靠同名邻近声明解析（README「构建说明」）：
   // x.js → x.d.ts、x.cjs → x.d.cts。声明缺失是消费方编译期才炸的漂移，
   // 跟目标一起在这里红。./package.json 这类不以 js/cjs 结尾的目标没有
   // 邻近声明，replace 不命中时原样返回、只重复上面那条断言
@@ -125,7 +125,7 @@ for (const target of exportTargets) {
   );
 }
 
-// AGENTS「构建产物说明」承诺的子路径键集合（README「模块」同列）：少一个键
+// README「构建说明」承诺的子路径键集合（README「模块」表同列）：少一个键
 // 是发布物少一个入口（breaking change），多一个键（./bin、browser 产物）
 // 同样在这里红；新增子路径要同步改这份快照——入口集合是公开契约，变更
 // 要保持显式

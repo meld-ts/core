@@ -1,7 +1,7 @@
 # src JSDoc 补全与 doc:check 门禁清零
 
 - 日期:2026-11-28
-- 状态:设计定稿,待实施
+- 状态:已实施(2026-11-29 改:doc:check 0 error 0 warning、24 条豁免名单已注册)
 - 范围:`src/` 下 8 个文件的 JSDoc 补全、2 个类型导出、`UnionToIntersection` 归置、`typedoc.json` 豁免名单
 - 排除:`src/bin/`、`src/a11y/probe/`、`*.test.ts`(迁出 src/ 是第二个任务);`AGENTS.md`(禁 AI 修改,另行建议)
 - 关联:`AGENTS.md`「JSDoc」「模块入口与导出」;`docs/a11y.md`、`docs/requirements/a11y-design.md`(a11y 术语依据)

@@ -1,7 +1,7 @@
 # bin 与 a11y probe 迁出 src
 
 - 日期:2026-11-28
-- 状态:设计初稿,待用户过目
+- 状态:已实施(2026-11-29 改:577c826/31dbd82 迁完)
 - 范围:前置修复 `lint/fixtures/` 夹具;`src/bin/` → `bin/`,`src/a11y/probe/` → `bin/a11y-probe/`;4 个 scripts(a11y-sync、a11y-build-test、a11y-lint-test、lab)的 import 与 2 处硬编码生成路径;biome / bunfig / package.json / lefthook / tsdown.bin / pr-check 配置;AGENTS.md 与 a11y 文档的路径引用
 - 目标:`bin/` 与 `src/` 同级,不再受 src 的 100% 测试覆盖率与 doc:check JSDoc 门禁约束;src 的 node: 模块禁令例外随之消失,规则变纯净
 - 关联:AGENTS.md「代码规范 3」「测试 5」「a11y」「搬文件、改名」;`docs/a11y.md`、`docs/requirements/a11y-design.md`、`a11y-roadmap.md`

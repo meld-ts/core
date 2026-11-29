@@ -208,7 +208,12 @@ export const runProbe = ({
 const usage = `Usage:
   meld-ts a11y probe [--lint=biome,oxlint] [--out=./a11y-lints.generated.d.ts] [--keep]
   meld-ts --version
-  meld-ts --help`;
+  meld-ts --help
+
+Options for 'a11y probe':
+  --lint=<eslint,bun,oxlint,biome>  lints to probe, comma-separated (optional; default: detected from package.json; probing bun requires naming it)
+  --out=<path>                      override file path, relative to the project root (optional; default: ./a11y-lints.generated.d.ts)
+  --keep                            keep the .meld-a11y-probe/ workdir for debugging (optional; default: removed)`;
 
 const packageVersion = (): string => {
   // 运行位置的深度不同：源码 bin/meld-ts.ts 到包根是 ../，

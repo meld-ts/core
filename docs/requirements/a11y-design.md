@@ -1,6 +1,6 @@
 # `@meld-ts/core/a11y` 设计稿
 
-> 状态：草稿，已按审查 01、02 修订（修订内容见 §12）。只写类型模型、API、目录和测试方案，不写实现。
+> 状态：已实施（2026-11-29 改：a11y 已按 roadmap 总览全部交付），已按审查 01、02 修订（修订内容见 §12）。只写类型模型、API、目录和测试方案，不写实现。
 > §11 的待定项如果没有新的决定，实现时按「建议」一栏执行。
 > 2026-11-21 合并前的旧版草稿存档在 `docs/reviews/20261121-a11y-design-pre-merge-draft.md`（key 命名、命令名等与现行实现相反，已被本稿取代，勿按它实现）。
 
@@ -167,7 +167,7 @@ export const a11y: A11yOf<typeof options> = createA11y(options);
 
 | 数据 | 来源 | 放在哪 | 分不分 lint |
 |---|---|---|---|
-| 每个 role 的必填属性、允许属性、可聚焦时的额外必填 | lint 探针 | `src/a11y/lints/<lint>.ts` | 分 |
+| 每个 role 的必填属性、允许属性、可聚焦时的额外必填 | lint 探针 | ~~`src/a11y/lints/<lint>.ts`~~ `src/a11y/lints/_<lint>.ts`（2026-11-29 改：表文件以 `_` 开头，不被 lints/index 转发） | 分 |
 | 属性取值类型、禁止属性、名字规则、引用 id 的属性 | aria-query | `src/a11y/aria.generated.ts` | 不分 |
 
 lint 只测得出前一类。禁止属性（`prohibitedProps`）和名字规则（`nameFrom`、`accessibleNameRequired`）是 aria-query 里现成的数据，不经过 lint。
@@ -324,6 +324,8 @@ declare function createA11y<const Opt extends A11yOptions>(options: Opt & Overri
 
 ## 5. 目录规划
 
+已废弃，见下（2026-11-29 改）
+
 ```
 src/a11y/
   index.ts                 子路径 @meld-ts/core/a11y 的入口：createA11y、类型、内置表
@@ -366,6 +368,8 @@ tsdown.bin.ts              bin 单独一份打包配置（见 §9）
 .cache/a11y-lab/           a11y-sync 建的空项目（.cache 已在 .gitignore 里）
 ```
 
+`lints` 表文件 `_` 前缀自 2f2b4e0 起（#6 星号化），0cc4441 重组后 `scripts/` 增补契约脚本与 `scripts/tests/` 夹具。当前结构以磁盘目录为准，不在此维护文件清单。
+
 几点说明：
 
 - **生成文件只含类型。** `aria.generated.ts` 和 `lints/*.ts` 里只有 `type` / `interface`，没有运行时值。`src/browser/index.ts` 会 `export *` 所有子路径，有运行时值就会被打进 iife。运行时只需要 `createA11y.ts` 里一张很小的表：`AriaIdListKey` 那 5 个键，用来判断哪些值要空格拼接。
@@ -384,7 +388,7 @@ tsdown.bin.ts              bin 单独一份打包配置（见 §9）
 | 怎么跑 | `meld-ts a11y probe`（随包发布的 bin） | `bun run a11y:sync`（仓库脚本，不发布） |
 | cwd | 用户项目根目录 | `.cache/a11y-lab/`，脚本临时建的空项目 |
 | lint 版本 | 用户项目装的什么就是什么，可能是旧版 | 最新版 |
-| 输出 | 一个重载文件 | `src/a11y/lints/<lint>.ts`，一个 lint 一个 |
+| 输出 | 一个重载文件 | ~~`src/a11y/lints/<lint>.ts`，一个 lint 一个~~ `src/a11y/lints/_<lint>.ts`，一个 lint 一个（2026-11-29 改：表文件以 `_` 开头，不被 lints/index 转发） |
 
 ### 工作目录
 
@@ -468,7 +472,8 @@ meld-ts a11y probe [--lint=biome,oxlint] [--out=./a11y-lints.generated.d.ts] [--
 1. 清空 `.cache/a11y-lab/`，在里面 `bun init -y`。
 2. `bun add -d` 装最新的 eslint、eslint-plugin-jsx-a11y、@biomejs/biome、oxlint、aria-query。bun 不装在 lab 里：表用执行 sync 的那个 bun 探测，版本就是它的版本。
 3. 从 lab 里的 aria-query 生成 `src/a11y/aria.generated.ts` 和 `bin/a11y-probe/samples.generated.ts`。
-4. 以 lab 为 cwd 调 `probe()`，每个 lint 覆盖写 `src/a11y/lints/<lint>.ts`，头部写版本。
+4. ~~以 lab 为 cwd 调 `probe()`，每个 lint 覆盖写 `src/a11y/lints/<lint>.ts`，头部写版本。~~（2026-11-29 改：表文件以 `_` 开头，不被 lints/index 转发）
+   以 lab 为 cwd 调 `probe()`，每个 lint 覆盖写 `src/a11y/lints/_<lint>.ts`，头部写版本。
 5. 在仓库根对生成的文件跑 `biome format`：格式化由仓库自己的 biome（lockfile 锁定）做，不是 lab 里的最新版，`git diff` 才不随 lab 漂。
 
 `--lint` 只更新指定的 lint，其他文件不动；`aria.generated.ts` 和 `samples.generated.ts` 不在此列，每次仍会重写——这两份只随 aria-query 变，与 lint 版本无关，今天重跑内容不变，aria-query 更新后跑 sync 动的才是它们。`profiles.generated.ts` 按 `--lint` 的语义合并：本轮点名的 lint 键换成新探的表，未点名的保留现有快照，部分同步不会丢键。
@@ -477,10 +482,11 @@ core 的 devDependencies 不用装这四个 lint：它们只装在 lab 里。注
 
 ## 7. 测试
 
-费心思的地方在这里。分五层：
+费心思的地方在这里。~~分五层~~ 分六层：
 
 1. **类型测试**（`types.test.ts`）：附录 A 的断言是起点，扩到全部内置表。每张表抽一组代表 role（switch、combobox、option、treeitem、separator、img、heading、slider、generic），用 `@ts-expect-error` 断言这些都报错：缺必填、不支持的属性、拼错的键、禁止属性、缺名字、可聚焦时缺额外必填（`focusable` 传 `true` 和传 `true | undefined` 变量都要测）、必填键传 `boolean | undefined` 变量、id 类属性传数组。用类型相等断言检查输出精确：键集合、字面量值、output 差异（含 `false` 和 `boolean` 变量在 html 下的输出）、`focusable` → `tabIndex`、含 undefined 的键可选。另外测：
-   - 注册表：在测试里重载 `A11yLintOverrides`，断言生效的是重载后的表；键名拼错、结构不对，`createA11y` 报错；
+   - ~~注册表：在测试里重载 `A11yLintOverrides`，断言生效的是重载后的表；键名拼错、结构不对，`createA11y` 报错；~~
+   - 注册表 / override 契约：2026-11-28 检查机制重组（0cc4441）从 `src/a11y/override.test.ts` 迁出，归第 6 层；
    - 多 lint 合并的结果，以及任意两张内置表合并后三条不变量都成立（§6）；
    - `A11yOf` 在 `isolatedDeclarations` 下可用。
 
@@ -489,6 +495,7 @@ core 的 devDependencies 不用装这四个 lint：它们只装在 lab 里。注
 3. **反向测试**：对每个 role 故意去掉一个必填属性，确认对应 lint 确实报错。防止探针解析失败时生成了一张「什么都不要求」的空表，第 2 层还照样全绿。
 4. **构建产物的重载测试**：`bun run build:dist` 之后，在临时项目里通过包名引用构建产物，写一个带 `export {};` 的重载文件，跑 `tsc`，断言重载生效；再去掉 `export {};` 跑一次，断言失败。防止打包方式变了以后重载悄悄失效。
 5. **运行时单测**：output 转换、id 数组拼接、undefined 跳过、focusable → tabIndex；探针的解析器、fixture 生成、序列化、重载模板（断言第一行是 `export {};`）用录好的 lint 输出做单测。`exec.ts` 可注入，runner 和 detect 的子进程、读文件部分用桩替换。保持仓库的 100% 覆盖率。
+6. **override 类型契约测试**（`scripts/tests/a11y/`，`bun run test:a11y-override`）：每个用例起一个 tsc 子进程编译 fixture——合法重载生效且干净编译（`override-good`）；lint 名并集与合并表支持集相交（`lint-union`）；未知 lint 名 / 非法形状 / union 值在 `createA11y` 调用点报可读错误；union 值经 `A11yOf` 直接推导回退内置表（`override-union-direct`）。fixture 直接 import `src/` 源码，不依赖构建产物。这层由第 1 层的 `src/a11y/override.test.ts` 迁出（2026-11-28 重组，0cc4441）：重进程的 tsc 子进程检查不属于 src/ 单元测试（AGENTS「测试」第 6/7 条），`scripts/tests/` 因此被 biome 和根 tsconfig 排除，检查挂 `pr-check.yml`（每个 PR）与 `version-bump.yml`（发版）显式跑。
 
 第 2、3、4 层不进 `bun test src/`：第 2、3 层在 lab 里跑（`bun run test:a11y-lint`），跑之前按 `PROFILES.<lint>.version` 重建 lab（快照与 `lints/*.ts` 表头由同一次 sync 写出），保证测的就是提交进仓库的那几个版本；第 4 层依赖构建，放在发版前的检查里。
 
@@ -517,12 +524,13 @@ rg --pcre2 '\b(role|aria-[a-z]+)\s*=(?!=)|\btabIndex\s*=\s*\{(?!\s*-1\s*\})|\bta
 
 ## 9. 和 core 的配合
 
-- 子路径 `@meld-ts/core/a11y`，同步改 `tsdown.config.ts`、`src/browser/index.ts`、exports 生成（`build:dist`）、CLAUDE.md、README、SKILL.md。
+- 子路径 `@meld-ts/core/a11y`，同步改 `tsdown.config.ts`、`src/browser/index.ts`、exports 生成（`build:dist`）、~~CLAUDE.md~~ AGENTS.md（CLAUDE.md 已在 d1cb69d 并入 AGENTS.md）、README、SKILL.md。
 - `src/browser/index.ts` 会把所有子路径合并进一个命名空间，所以导出名（含类型）不能和现有的撞：统一用 `A11y` 前缀，如 `A11yRole`、`A11yProfile`，不用 `Role`。`AriaKey`、`AriaValue`、`AriaInput` 这类 `Aria` 前缀的也要查一遍不撞名。
 - bin 已实现（Plan C），**单独一份 `tsdown.bin.ts`**：入口 `bin/meld-ts.ts`，只出 esm，shebang 由 tsdown 的 banner 注入 `#!/usr/bin/env bun`（源文件自己不写，写两遍会打包出两行 `#!`）。不进 `tsdown.config.ts`：主配置的 `exports: true` 会把 entry 收进 `package.json` 的 `exports`，bin 不是库子路径，混进去会产生 `./bin` 导出。`package.json` 的 `"bin": { "meld-ts": "./dist/bin/meld-ts.js" }` 不在 `exports` 里；`build` 脚本串上 `build:bin` 且放在最后——`build:dist` 会清空 `dist/`（连带 `dist/bin`），完整构建后 bin 一定在。
 - bin 和 probe 只用 node 内置模块和 Bun 内建（如 `Bun.spawnSync`），无第三方运行时依赖，但要求 Bun——bin 的 shebang 是 `env bun`，Node 跑不起来。
-- 新增脚本：`build:bin`、`a11y:sync`、`test:a11y-lint`、`test:a11y-build`。
-- `tsconfig.json` 的 `exclude` 加上 `.cache`：`.gitignore` 只挡 git，不挡 tsc，lab 里 `bun init` 生成的 `.ts` 会被拉进类型检查。`scripts/` 下的两个脚本要进 `ts-check`（tsconfig 没写 `include`，默认就会包含，不要排除）。
+- ~~新增脚本：`build:bin`、`a11y:sync`、`test:a11y-lint`、`test:a11y-build`。~~
+- 新增脚本：`build:bin`、`a11y:sync`、`test:a11y-lint`、`test:a11y-build`、`test:a11y-override`。
+- `tsconfig.json` 的 `exclude` 加上 `.cache`：`.gitignore` 只挡 git，不挡 tsc，lab 里 `bun init` 生成的 `.ts` 会被拉进类型检查。~~`scripts/` 下的两个脚本要进 `ts-check`（tsconfig 没写 `include`，默认就会包含，不要排除）。~~ `scripts/` 下的全部脚本（a11y-sync、a11y-lint-test、a11y-override-test、a11y-build-test、build-output-test、lab）要进 `ts-check`（tsconfig 没写 `include`，默认就会包含，不要排除）；`scripts/tests/` 的 fixture 在 `exclude` 里，由 `test:a11y-override` 显式编译。
 - 不依赖 React：输出是普通对象，`output` 只决定值的形式。
 
 ## 10. 不做的事
@@ -636,7 +644,7 @@ round 7 记录两个 union 语义（定义都在 `src/a11y/types.ts`）。两者
 
 为什么必须拦：`Rule<P, R> = P['roles'][R]` 和 `ResolveProfile` 的分布式定义对 union 都是把几张表并起来——`supported` 变并集，只有部分成员支持的属性静默通过；role 并集还让 `A11yNameRule[R]` 变成 `'required' | 'optional'`，`NameRequirement` 分布出一个 `Record<never, never>` 分支，名字必填被空对象满足。lint 侧违反 §2「替谁把关就按谁的表」，role 侧是同一漏洞的镜像。
 
-测试证据：`test/a11y/lint-union/`（两张重载表的 supported 不同，union / 混合形状下只被一张表支持的 `hidden` 在调用点报错）；`src/a11y/types.test.ts` 的 `ResolveProfile` 断言（名字并集 / 混合形状解析成同一张合并表）和 role union 断言（`'switch' | 'img'`、`A11yRole` 变量在调用点报错，单字面量不受影响）。
+测试证据：`scripts/tests/a11y/lint-union/`（两张重载表的 supported 不同，union / 混合形状下只被一张表支持的 `hidden` 在调用点报错）；`src/a11y/types.test.ts` 的 `ResolveProfile` 断言（名字并集 / 混合形状解析成同一张合并表）和 role union 断言（`'switch' | 'img'`、`A11yRole` 变量在调用点报错，单字面量不受影响）。
 
 附录 A 的 `ResolveProfile` 是分布式定义，对 union / 混合形状的选择已被本节取代（单名字 / 数组两分支与实现一致），代码块里已加注。
 
@@ -751,9 +759,10 @@ Plan C（CLI 与用户侧闭环）完成（commits `0d38553..a2acac2`），设�
 - **AGENTS / CI**：规则原文进仓库根 `AGENTS.md`（§8）；PR 检查在 Test 前跑一次
   grep（`pr-check.yml`），按 rg 退出码分流，空仓库（没有 tsx/jsx）通过、rg 自身出错
   时滤掉排除路径（`src/a11y/`、`src/a11y.ts`）后仍有 tsx/jsx 才失败（§8）。`bun run
-  lint` 覆盖 `./src ./test ./scripts` 与 `tsdown.*.ts`（迁移前为 `bunup.*.ts`；`biome
-  lint --error-on-warnings ./src ./test ./scripts ./tsdown.config.ts ./tsdown.browser.ts
-  ./tsdown.bin.ts`），`test/a11y` 的编译 fixture 与维护脚本一起进 CI 的 lint。
+  lint` 覆盖 `./bin ./src ./scripts` 与 `tsdown.*.ts`（迁移前为 `bunup.*.ts`；`biome
+  lint --error-on-warnings ./bin ./src ./scripts ./tsdown.config.ts ./tsdown.browser.ts
+  ./tsdown.bin.ts`），`scripts/tests/` 被 biome / 根 tsconfig 排除，类型契约由
+  `bun run test:a11y-override` 跑。
 - **bun 1.4.4 的两种 lint 模式**：项目带 oxlint 标记（依赖或 `.oxlintrc.json`）时
   `bun lint` 走内嵌 oxlint 的插件体系，要 `--jsx-a11y-plugin` 先开插件；无标记时走
   bun 自己的默认规则集，jsx_a11y 插件默认开，传该标志直接报错。JSON 信封也不同

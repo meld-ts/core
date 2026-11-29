@@ -1,7 +1,6 @@
 #!/bin/sh
+# 串行短路链：前面的检查失败就不跑后面的，避免一次失败还全量检查
 set -e
-bun run lint &
-LINT_PID=$!
-bun run ts-check &
-TSC_PID=$!
-wait $LINT_PID && wait $TSC_PID
+bun run ts-check
+bun run lint
+bun run doc:check

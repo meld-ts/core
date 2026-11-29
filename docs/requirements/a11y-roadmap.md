@@ -1,5 +1,6 @@
 # @meld-ts/core/a11y 整体进度
 
+> 状态：已实施（2026-11-29 标注：三计划均已完成，本文转为活进度地图）。
 > 设计依据：[a11y-design.md](./a11y-design.md)。
 > 按子系统拆成三份计划，每份独立可交付、独立验收。
 
@@ -29,7 +30,7 @@
 | 2 | 注册表与重载检查（`A11yLintOverrides`、`OverrideKeyCheck`、4 个 tsc fixture） | ✅ |
 | 3 | 输入输出类型、多 lint 合并、选项解析 | ✅ |
 | 4 | `createA11y` 运行时实现 + 单测 | ✅ |
-| 5 | 接线（bunup / browser / exports / README / CLAUDE.md，2026-11 迁移 tsdown） | ✅ |
+| 5 | 接线（bunup / browser / exports / README / ~~CLAUDE.md~~ AGENTS.md，2026-11 迁移 tsdown） | ✅ |
 | 6 | 全量验证（fmt / lint / ts-check / test） | ✅ |
 
 **验收方式**：
@@ -101,7 +102,7 @@ grep -A4 '"./a11y"' package.json
 - 四种模式（用户/维护者 × 生成/测试）按设计 §6 工作
 - `bun run test:a11y-lint` 在 lab 里可重复运行
 - 发版前检查包含构建产物重载测试（见下文「发版前检查（a11y）」）
-- 决定 `bun run lint` 是否扩到 `./src` 之外：**已扩到 `./src ./test ./scripts` + `tsdown.*.ts`**（迁移前为 `bunup.*.ts`）——`lint` / `fmt` 脚本均为 `biome ... ./src ./test ./scripts ./tsdown.config.ts ./tsdown.browser.ts ./tsdown.bin.ts`，`test/a11y` 的编译 fixture 进 CI 的 lint
+- 决定 `bun run lint` 是否扩到 `./src` 之外：**已扩到 `./bin ./src ./scripts` + `tsdown.*.ts`**（迁移前为 `bunup.*.ts`）——`lint` / `fmt` 脚本均为 `biome ... ./bin ./src ./scripts ./tsdown.config.ts ./tsdown.browser.ts ./tsdown.bin.ts`，`scripts/tests/a11y/` 的编译 fixture 被 biome / 根 tsconfig 排除，类型契约由 `bun run test:a11y-override` 跑
 
 **遗留**：
 
@@ -112,7 +113,9 @@ grep -A4 '"./a11y"' package.json
 
 ## 发版前检查（a11y）
 
-CI（`pr-check.yml`）覆盖 lint / ts-check / build / AGENTS grep / test，以及 `ts-matrix`（TypeScript 5.9.3 / 6.0.3 / 7.0.2 三档）。a11y 专项里，`test:a11y-build`（§7 第 4 层）已挂进 `.github/workflows/version-bump.yml`（Build 之后），走自动发版必跑；下面两项仍慢、要装 lab / 有网络，不进 CI，触发 version-bump 前手工跑：
+~~CI（`pr-check.yml`）覆盖 lint / ts-check / build / AGENTS grep / test，以及 `ts-matrix`（TypeScript 5.9.3 / 6.0.3 / 7.0.2 三档）。a11y 专项里，`test:a11y-build`（§7 第 4 层）已挂进 `.github/workflows/version-bump.yml`（Build 之后），走自动发版必跑；下面两项仍慢、要装 lab / 有网络，不进 CI，触发 version-bump 前手工跑：~~（2026-11-29 改：CI 覆盖补 pr-check 实际挂的 `test:bin` / `test:build-output` / `test:a11y-override`）
+
+CI（`pr-check.yml`）覆盖 lint / ts-check / build / AGENTS grep / test / `test:bin` / `test:build-output` / `test:a11y-override`，以及 `ts-matrix`（TypeScript 5.9.3 / 6.0.3 / 7.0.2 三档）。a11y 专项里，`test:a11y-build`（§7 第 4 层）已挂进 `.github/workflows/version-bump.yml`（Build 之后），走自动发版必跑；下面两项仍慢、要装 lab / 有网络，不进 CI，触发 version-bump 前手工跑：
 
 ```bash
 bun run test:a11y-lint    # §7 第 2/3 层：一致性 + 反向（lab，慢）
@@ -130,12 +133,33 @@ TS 7 验证（设计 §12.7）已并入 CI 的 `ts-matrix` job，不再需要单
 
 ## 进度核查方法
 
+已废弃，见下（2026-11-29 改：门禁补 doc:check 与契约脚本）
+
 ```bash
 # 分支与已完成工作
 git log --oneline main..feat/a11y
 
 # 门禁
 bun run fmt && bun run lint && bun run ts-check && bun run test
+
+# a11y 数据漂移检查：重跑 sync（约 2–4 分钟），有 diff 说明 lint 出了新版/规则变了
+bun run a11y:sync && git diff --stat src/a11y/lints/ src/a11y/aria.generated.ts bin/a11y-probe/samples.generated.ts bin/a11y-probe/profiles.generated.ts
+
+# a11y 产物
+ls src/a11y src/a11y/lints dist/a11y
+
+# 计划与设计
+ls docs/superpowers/plans docs/requirements docs/reviews
+```
+
+```bash
+# 分支与已完成工作
+git log --oneline main..feat/a11y
+
+# 门禁
+bun run fmt && bun run lint && bun run ts-check && bun run doc:check && bun run test && bun run test:bin
+# 改构建/exports 或 a11y override 类型时再跑：
+bun run test:build-output && bun run test:a11y-override
 
 # a11y 数据漂移检查：重跑 sync（约 2–4 分钟），有 diff 说明 lint 出了新版/规则变了
 bun run a11y:sync && git diff --stat src/a11y/lints/ src/a11y/aria.generated.ts bin/a11y-probe/samples.generated.ts bin/a11y-probe/profiles.generated.ts

@@ -4,9 +4,13 @@
 
 包内维护以最低成本、最少心智负担为准，写法要一眼就能看懂。转发只用 `export *`、用 tsdown 打包，都是出于这一点。
 
-**❌ 本文件禁止 AI 直接修改**，可以向用户提出修改建议。
-
 标 [RP]（Review Point）的条目是 review 时必查的点。没标的，写代码时同样要照做。
+
+**❌ 本文件禁止 AI 直接修改！！**
+
+写文档、review 文档、想改本文件前，先读 `docs/doc-content-conventions.md`。
+
+[RP] 一份设计文档的内容实现完了，在完成实现的那个 PR 里，把文档开头的状态改成「已实施」。
 
 ## 代码规范
 
@@ -29,6 +33,7 @@
 4. [RP] type、interface、class 的每个属性和方法都写 JSDoc。可选属性有默认值的，写 `@defaultValue`。
 5. [RP] 公开类型引用了没导出的类型，`doc:check` 会报 referenced 警告。使用方会直接写出这个名字的，就导出它并写 JSDoc；只在内部做类型推导或报错用的，不导出，登记到 `typedoc.json` 的 `intentionallyNotExported`，格式是「项目内相对路径:符号名」，比如 `src/a11y/types.ts:CheckOverride`。
 6. [RP] 登记过的类型改了名、换了文件、删了或者改成导出，要同步改 `intentionallyNotExported`：登记了却用不上的条目，`doc:check` 也会报错。不要用 `validation.notExported: false` 把整类检查关掉。
+7. [RP] 公开 API 有增删、改名，或者行为和以前不一样了，检查 `skills/meld-ts-core/SKILL.md` 要不要跟着改。怎么写见 `docs/doc-content-conventions.md`。
 
 ## 模块入口与导出
 

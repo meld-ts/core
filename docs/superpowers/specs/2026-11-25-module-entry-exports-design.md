@@ -1,7 +1,7 @@
 # 模块入口与导出规则落地整改
 
 - 日期：2026-11-25
-- 状态：设计定稿，待实施
+- 状态：已实施（2026-11-29 改：2f2b4e0 起已落地）
 - 范围：`src/a11y/lints/` 结构、生成器写入路径、4 处 import 写法、`AGENTS.md` 规则文本与例外清单
 - 关联：`AGENTS.md`「模块入口与导出」（2026-11-25 重写版）；PR #6（fix/star-exports）
 - 前置：`AGENTS.md` 与 `biome.json`（`noImportCycles: error`）的重写已在工作区，随本设计一起提交

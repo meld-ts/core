@@ -309,6 +309,22 @@ describe('main', () => {
     }
     expect(logs).toHaveLength(3);
     expect(logs.every((log) => log.includes('Usage:'))).toBe(true);
+    // AGENTS「CLI 扩展约定」第 3 条 [RP]：每个参数一行说明，并标必填/选填
+    // 三次调用打的是同一份 usage，取一份断言结构即可
+    const usage = logs[0] ?? '';
+    const optionLines = usage
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('--'));
+    expect(optionLines.map((line) => line.split(/\s+/)[0])).toEqual([
+      '--lint=<eslint,bun,oxlint,biome>',
+      '--out=<path>',
+      '--keep',
+    ]);
+    // 三个参数都是选填，说明里各带默认值
+    expect(optionLines.every((line) => line.includes('(optional; '))).toBe(
+      true,
+    );
   });
 
   test('--version prints the package version and returns 0', async () => {

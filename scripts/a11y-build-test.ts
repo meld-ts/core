@@ -54,7 +54,7 @@ const expect = (
 /**
  * tsc 经当前 Bun 可执行文件的 x 子命令调用，解析到仓库锁定的
  * typescript，不依赖 PATH 上的全局 tsc；cwd 在仓库根，bun x 才找得到
- * 本地安装（override.test.ts 同一机制）。
+ * 本地安装（a11y-override-test.ts 同一机制）。
  */
 const tsc = (project: string): { code: number; output: string } => {
   const r = nodeExec([process.execPath, tsc7, '-p', project], {
