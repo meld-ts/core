@@ -7,17 +7,13 @@ user-invocable: false
 
 ## What is @meld-ts/core
 
-Zero-dependency TypeScript utility library for Node.js / Bun (`dist/`, ESM + CJS) and browsers (`browser/`, ESM + iife).
-Install: `npm install @meld-ts/core`. GitHub: <https://github.com/meld-ts/core>.
+Zero-dependency TypeScript utility library for Node.js / Bun (`dist/`, ESM + CJS) and browsers (`browser/`, ESM + iife). Install: `npm install @meld-ts/core`. GitHub: <https://github.com/meld-ts/core>.
 
-This skill maps needs to exports and flags behaviors that are easy to get wrong.
-For full signatures and JSDoc, read the `.d.ts` files of the installed package —
-`node_modules/@meld-ts/core/dist/...`. Human-readable docs: <https://meld-ts.github.io/core/>.
+This skill maps needs to exports and flags behaviors that are easy to get wrong. For full signatures and JSDoc, read the `.d.ts` files of the installed package — `node_modules/@meld-ts/core/dist/...`. Human-readable docs: <https://meld-ts.github.io/core/>.
 
 ## Main entry — types, guards, base
 
-Reach for the main entry when you need to check what a value is, combine checks,
-clamp numbers, or clone objects.
+Reach for the main entry when you need to check what a value is, combine checks, clamp numbers, or clone objects.
 
 - Need to check a value → `is*` guards (`isString`, `isNumber`, `isPlainObject`, ...)
 - Need to combine guards → `and` / `or` / `not`
@@ -27,35 +23,27 @@ clamp numbers, or clone objects.
 Gotchas:
 
 - `not` does **not** narrow types — TypeScript has no negated types.
-- `arrayGuard(guard)` returns `true` for an empty array (vacuous truth).
-  If non-empty is required, combine with `notEmptyArray`.
-- `isPlainObject` rejects `Date` / `Map` / class instances; `isInferObject`
-  accepts them. Pick the strictness you mean.
-- `isPromise` requires both `then` **and** `catch` — stricter than a
-  Promise/A+ thenable.
+- `arrayGuard(guard)` returns `true` for an empty array (vacuous truth). If non-empty is required, combine with `notEmptyArray`.
+- `isPlainObject` rejects `Date` / `Map` / class instances; `isInferObject` accepts them. Pick the strictness you mean.
+- `isPromise` requires both `then` **and** `catch` — stricter than a Promise/A+ thenable.
 
 Details: `node_modules/@meld-ts/core/dist/index.d.ts`.
 
 ## `/timer` — prefix-isolated timers
 
-`createTimer` is the universal entry point; the mode picks the implementation
-(default `timeout`). Use `createTicker` for interval mode, or pass a custom
-`{ set, clear }` pair to drive non-timer scheduling (e.g. `requestAnimationFrame`).
+`createTimer` is the universal entry point; the mode picks the implementation (default `timeout`). Use `createTicker` for interval mode, or pass a custom `{ set, clear }` pair to drive non-timer scheduling (e.g. `requestAnimationFrame`).
 
 Gotchas:
 
-- `set(key, fn, ms)` returns its own unsubscribe function — no need to keep the
-  key around just to cancel.
+- `set(key, fn, ms)` returns its own unsubscribe function — no need to keep the key around just to cancel.
 - Re-`set` with the same key cancels the previous timer first.
-- A custom mode supplies both `set` and `clear`; they must round-trip the same
-  id type.
+- A custom mode supplies both `set` and `clear`; they must round-trip the same id type.
 
 Details: `node_modules/@meld-ts/core/dist/timer.d.ts`.
 
 ## `/singleton` — memoized factories
 
-`singleton(factory)` runs the factory once; later calls return the cached result.
-Concurrent async calls share the same in-flight promise:
+`singleton(factory)` runs the factory once; later calls return the cached result. Concurrent async calls share the same in-flight promise:
 
 ```ts
 const getClient = singleton(async () => connect());
@@ -70,49 +58,34 @@ Details: `node_modules/@meld-ts/core/dist/singleton.d.ts`.
 
 Gotchas:
 
-- `dangerReplace` is called **once per top-level argument** to `join()`.
-  Sub-segments produced by internal splitting do not re-invoke it — pass a
-  complex path as one argument to give the callback full context.
-- `join` resolves `.` (skip) and `..` (pop the previous segment); `..` beyond
-  the root are preserved as-is, not dropped.
+- `dangerReplace` is called **once per top-level argument** to `join()`. Sub-segments produced by internal splitting do not re-invoke it — pass a complex path as one argument to give the callback full context.
+- `join` resolves `.` (skip) and `..` (pop the previous segment); `..` beyond the root are preserved as-is, not dropped.
 
 Details: `node_modules/@meld-ts/core/dist/path.d.ts`.
 
 ## `/traits` — mixin system
 
-- `implTraits(ctor, ...traits)` copies property descriptors (incl. symbols and
-  getters/setters) onto `ctor.prototype`.
-- `configurable(presets)` — two-layer config: cloned presets + user overrides;
-  `reset()` clears the user layer only.
+- `implTraits(ctor, ...traits)` copies property descriptors (incl. symbols and getters/setters) onto `ctor.prototype`.
+- `configurable(presets)` — two-layer config: cloned presets + user overrides; `reset()` clears the user layer only.
 - `debuggable(config)` — console-debug trait for use with `implTraits`.
 
 Gotchas:
 
-- TypeScript needs declaration merging (`interface MyClass extends Trait {}`)
-  plus two `biome-ignore` comments; `implTraits` guarantees the runtime side,
-  which is why the ignores are safe.
-- `shouldDebug(scope)` priority: exact scope key → namespace (text before the
-  first `.`) → global `debug`.
+- TypeScript needs declaration merging (`interface MyClass extends Trait {}`) plus two `biome-ignore` comments; `implTraits` guarantees the runtime side, which is why the ignores are safe.
+- `shouldDebug(scope)` priority: exact scope key → namespace (text before the first `.`) → global `debug`.
 
 Details: `node_modules/@meld-ts/core/dist/traits/index.d.ts`.
 
 ## `/events` — typed emitter + wiring
 
-`createEmitter` for the emitter, `linkEvents` / `initEventsEmitter` to wire
-callbacks or delegators, `once()` to mark one-shot callbacks inside a callbacks
-declaration.
+`createEmitter` for the emitter, `linkEvents` / `initEventsEmitter` to wire callbacks or delegators, `once()` to mark one-shot callbacks inside a callbacks declaration.
 
 Design contract:
 
-- **`emit` never throws.** Listener errors route to `options.onError`; no
-  `.catch()` needed at call sites.
-- Events are notifications, not interceptors — never branch on the result of
-  `await emitter.emit(...)`.
-- `initEventsEmitter` accepts an existing emitter, a callbacks object, a
-  delegator, or `null` (creates a fresh emitter) — use it wherever the input
-  shape varies.
-- `createDelegator(...).eject()` detaches all callbacks without holding the
-  emitter reference.
+- **`emit` never throws.** Listener errors route to `options.onError`; no `.catch()` needed at call sites.
+- Events are notifications, not interceptors — never branch on the result of `await emitter.emit(...)`.
+- `initEventsEmitter` accepts an existing emitter, a callbacks object, a delegator, or `null` (creates a fresh emitter) — use it wherever the input shape varies.
+- `createDelegator(...).eject()` detaches all callbacks without holding the emitter reference.
 
 Details: `node_modules/@meld-ts/core/dist/events/index.d.ts`.
 
@@ -127,22 +100,15 @@ Error classes and who throws them:
 
 Gotchas:
 
-- HMR / hot-reload environments → `createPending()` (isolated instance; module
-  re-evaluation gets a fresh registry). Tests that use the **global**
-  `pending()` must call `clearPendingRegistry()` in `afterEach`.
-- `retryFn` passes `RetryFnParams` (attempt, error, options) as the first
-  argument — that's where exponential backoff or fallback logic goes.
-- `StatefulRpc`: same key = concurrent callers share one settle; when any task
-  times out, the **whole key** is rejected (including tasks that have not timed
-  out yet); resolve/reject delivers results first, then fires events as
-  notifications.
+- HMR / hot-reload environments → `createPending()` (isolated instance; module re-evaluation gets a fresh registry). Tests that use the **global** `pending()` must call `clearPendingRegistry()` in `afterEach`.
+- `retryFn` passes `RetryFnParams` (attempt, error, options) as the first argument — that's where exponential backoff or fallback logic goes.
+- `StatefulRpc`: same key = concurrent callers share one settle; when any task times out, the **whole key** is rejected (including tasks that have not timed out yet); resolve/reject delivers results first, then fires events as notifications.
 
 Details: `node_modules/@meld-ts/core/dist/async/index.d.ts`.
 
 ## `/a11y` — aria attribute constructor
 
-Lint rule tables as compile-time constraints, so JSX spreads stay lint-clean.
-**No default instance** — each project creates its own in one config file:
+Lint rule tables as compile-time constraints, so JSX spreads stay lint-clean. **No default instance** — each project creates its own in one config file:
 
 ```ts
 // src/a11y.ts — the only place that calls createA11y
@@ -150,24 +116,16 @@ import { createA11y } from '@meld-ts/core/a11y';
 export const a11y = createA11y({ lint: ['eslint', 'biome'] });
 ```
 
-Running more than one linter → pass **all** of them in `lint`. The array merges
-tables (required = union, supported = intersection); no single table subsumes
-another, so listing one lets the other's required props through.
+Running more than one linter → pass **all** of them in `lint`. The array merges tables (required = union, supported = intersection); no single table subsumes another, so listing one lets the other's required props through.
 
-Rules (short form — full guide:
-<https://github.com/meld-ts/core/blob/main/docs/a11y.md>):
+Rules (short form — full guide: <https://github.com/meld-ts/core/blob/main/docs/a11y.md>):
 
 1. Prefer native elements whenever possible (`button`, `a`, `input`, `select`, `dialog`...).
-2. Add aria state to native elements with `a11y.aria({...})` — never hand-write
-   `aria-*`, and never call `a11y(role, ...)` on a native element.
-3. Custom roles always go through `a11y(role, {...})` — never hand-write `role=`
-   or `aria-*`.
-4. Pass `focusable: true` instead of hand-writing `tabIndex`. Sole exception:
-   script-focusable elements hand-write `tabIndex={-1}`.
-5. Import `a11y` from the project's single `src/a11y.ts`; call `createA11y`
-   only there, listing every linter the project runs.
+2. Add aria state to native elements with `a11y.aria({...})` — never hand-write `aria-*`, and never call `a11y(role, ...)` on a native element.
+3. Custom roles always go through `a11y(role, {...})` — never hand-write `role=` or `aria-*`.
+4. Pass `focusable: true` instead of hand-writing `tabIndex`. Sole exception: script-focusable elements hand-write `tabIndex={-1}`.
+5. Import `a11y` from the project's single `src/a11y.ts`; call `createA11y` only there, listing every linter the project runs.
 
-Probe CLI (binds detected lints into overrides): `bunx --package @meld-ts/core
-meld-ts a11y probe` — runs under Bun only.
+Probe CLI (binds detected lints into overrides): `bunx --package @meld-ts/core meld-ts a11y probe` — runs under Bun only.
 
 Details: `node_modules/@meld-ts/core/dist/a11y/index.d.ts`.
