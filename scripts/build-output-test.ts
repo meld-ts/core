@@ -173,9 +173,10 @@ for (const target of binTargets) {
 }
 
 // files 圈定 tarball 内容（手维护，无生成方对账）：少一个目录就是发布物少
-// 一块（丢 ./browser，网页 <script> 引用方拿不到 iife）。新增产物目录要
+// 一块（丢 ./browser，网页 <script> 引用方拿不到 iife；丢 ./src / ./skills，
+// SKILL.md 的 Details 指路和随包 skill 就断了）。新增产物目录要
 // 同步改这份快照，变更保持显式
-const expectedFiles = ['./dist', './browser'];
+const expectedFiles = ['./dist', './browser', './src', './skills'];
 expect(
   JSON.stringify(pkg.files) === JSON.stringify(expectedFiles),
   'files keeps the published directories',
