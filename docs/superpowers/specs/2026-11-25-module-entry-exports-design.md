@@ -41,6 +41,8 @@ AGENTS.md 的「模块入口与导出」规则重写后，对 `src/` 做了一�
 | `lints/index.ts`（声明 `A11yBuiltinLints`） | `lints/builtin.ts`（声明 `A11yBuiltinLints`） | 普通文件，整份公开 |
 | （不存在） | `lints/index.ts` = `export * from './builtin'` | 纯转发 |
 
+**2026-11-29 再改**（lints-layout 设计）：上表「改动后」一列已废弃——四张表回到 `lints/<lint>.ts`（`_` 前缀撤除），`builtin.ts` 并回 `lints/index.ts`（`A11yBuiltinLints` 在 index.ts 声明，index.ts 不再是纯转发）。`src/` 已随包发布，文件布局没有隐藏的意义。见 `docs/superpowers/specs/2026-11-29-lints-layout-design.md`。
+
 `builtin.ts` 的形状：
 
 ```ts
@@ -60,6 +62,8 @@ export interface A11yBuiltinLints {
 
 **为什么组合类型放普通文件而不是留在 index.ts**：规则第 3 条明文「index.ts 里不写实现，也不声明类型；组合出来的公开类型也放进普通文件，它用到的分部文件以 `_` 开头」。四张表用 `A11yBuiltinLints['biome']` 索引可达，不公开（规则第 1 条：能用索引类型取到的不公开）。
 
+（2026-11-29 改：lints-layout 改造推翻本段——`A11yBuiltinLints` 已回到 `lints/index.ts` 声明，`builtin.ts` 撤销；`_` 开头的分部文件约束随前缀一并撤除。）
+
 ### 3.2 生成器路径（与 3.1 同一次改动，缺一不可）
 
 `scripts/a11y-sync.ts:195`：
@@ -72,6 +76,8 @@ rel: `src/a11y/lints/_${lint.name}.ts`,
 ```
 
 **这不是「顺手改」，是同一原子改动的一半。** 只改文件名不改生成器，下一次 `bun run a11y:sync` 会把旧路径的四个文件重新写出来——新旧两套并存，`_` 前缀的私有性承诺被生成器自己推翻。
+
+（2026-11-29 改：lints-layout 改造已把生成路径改回 `src/a11y/lints/${lint.name}.ts`，`_` 前缀撤除，上面代码块仅存历史；原子性论证依然成立——改名与生成器路径必须同一次改。）
 
 引用清单（2026-11-25 复核，含运行时拼接的路径）：
 
