@@ -132,7 +132,7 @@ Running more than one linter → pass **all** of them in `lint`. The array merge
 
 `output: 'react'` (default) keeps values in native types for JSX spreads; `output: 'html'` stringifies booleans/numbers and emits lowercase `tabindex` for direct `setAttribute` use.
 
-Per-role rule data (required / supported props per lint) lives in the generated tables at `node_modules/@meld-ts/core/src/a11y/lints/_<lint>.ts` — grep for a role name to see what each lint enforces. One role literal per call: mapping levels to roles yields a union, which the call site must branch per role.
+Per-role rule data (required / supported props per lint) lives in the generated tables at `node_modules/@meld-ts/core/src/a11y/lints/<lint>.ts` — grep for a role name to see what each lint enforces. One role literal per call: mapping levels to roles yields a union, which the call site must branch per role.
 
 Rules (short form — full guide: <https://github.com/meld-ts/core/blob/main/docs/a11y.md>):
 

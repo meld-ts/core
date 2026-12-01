@@ -45,9 +45,10 @@
 
 ### 内部文件
 
-1. 只给模块内部用、不想公开导出的符号，放进 `_` 开头的文件或目录
+1. 使用方用不到的东西放进 `_` 开头的文件或目录：内部函数、常量，以及只给类型推导、报错用的类型。
 2. [RP] index.ts 不导出 `_` 开头的文件和目录。
-3. 几个模块共用的，放 `src/_internal/`。需要时才拆，不是每个模块都要有。
+3. 使用方会通过公开类型用到内容的，不算内部，不加 `_`，即使 index.ts 不直接转发它。比如 `src/a11y/lints/` 下的四张表，经 `A11yBuiltinLints` 公开。
+4. 几个模块共用的内部工具，放 `src/_internal/`。需要时才拆，不是每个模块都要有。
 
 ### [RP] 同一个名字只从一处导出
 
@@ -118,7 +119,7 @@ export type ExtraOptions = { retry: RetryOptions; }                         // �
 ## a11y
 
 1. 改 `src/a11y/` 或 `bin/a11y-probe/` 前先读 `docs/a11y.md`（用法和规则）和 `docs/requirements/a11y-design.md`（设计）。
-2. [RP] 文件头写着「生成文件，勿手改」的（`*.generated.ts`、`src/a11y/lints/_*.ts`），由 `bun run a11y:sync` 生成。要改就改 `scripts/a11y-sync.ts`，然后重新生成。
+2. [RP] 文件头写着「生成文件，勿手改」的（`*.generated.ts`、`src/a11y/lints/{eslint,bun,oxlint,biome}.ts`），由 `bun run a11y:sync` 生成。要改就改 `scripts/a11y-sync.ts`，然后重新生成。
 
 ## CLI 扩展约定
 
